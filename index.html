@@ -2281,7 +2281,7 @@ function applyPackDefaults(row, id){
   const clx = isClimaxPack(id);
   row.classList.toggle('is-climax', clx);
   const inp = f => row.querySelector('input[data-f="' + f + '"]');
-  ['catotal','coutha'].forEach(f => { if (inp(f)) inp(f).readOnly = clx; });
+  ['catotal','coutha'].forEach(f => { if (inp(f)) inp(f).readOnly = false; });
   if (clx){
     inp('surface').value = '';
     inp('litres').value = '1000';
@@ -2390,7 +2390,9 @@ function syncPackSelects(){
         nums.querySelectorAll('input').forEach(i => i.addEventListener('input', () => {
           // Total ou surface modifié -> €/ha recalculé ; €/ha reste modifiable à la main
           if (row.classList.contains('is-climax')){
-            recalcClimaxRow(row, sel.value, i.dataset.f);
+            if (i.dataset.f !== 'catotal' && i.dataset.f !== 'coutha'){
+              recalcClimaxRow(row, sel.value, i.dataset.f);
+            }
           } else if (i.dataset.f !== 'coutha'){
             const t = parseNum(nums.querySelector('[data-f="catotal"]').value);
             const sf = parseNum(nums.querySelector('[data-f="surface"]').value);
