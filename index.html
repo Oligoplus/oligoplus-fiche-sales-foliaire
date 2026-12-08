@@ -1498,9 +1498,9 @@ const PRECOS = {
       volume: 23,
       compo: "bio",
       passages: [
-        { num:1, stade:"Épi 1 cm à 1 nœud",                        produits:"2 L/ha Starter Céréales BIO",
+        { num:1, stade:"Épi 1 cm à 1 nœud",                        produits:"2 L/ha Phénix Céréales BIO",
           agro:"Phase de construction du nombre d'épis — soutien à la densité." },
-        { num:2, stade:"Dernière feuille pointante à étalée (DFP–DFE)", produits:"20 L/ha Climax Essentiel BIO + 1 L/ha Finisher Céréales BIO",
+        { num:2, stade:"Dernière feuille pointante à étalée (DFP–DFE)", produits:"20 L/ha Climax Essentiel BIO + 1 L/ha Apollo Céréales BIO",
           agro:"Phase déterminante pour le rendement — nutrition foliaire ciblée au moment clé." }
       ]
     }
@@ -1677,7 +1677,7 @@ const PRECOS = {
       volume: 42,
       compo: "bio",
       passages: [
-        { num:1, stade:"V4–V6 (4 à 6 feuilles)",  produits:"20 L/ha Climax Maïs BIO + 2 L/ha Starter Maïs BIO",
+        { num:1, stade:"V4–V6 (4 à 6 feuilles)",  produits:"20 L/ha Climax Maïs BIO + 2 L/ha Phénix Maïs BIO",
           agro:"Phase d'implantation — nutrition de démarrage avant la limite de passage du tracteur." },
         { num:2, stade:"V8–V10 (8 à 10 feuilles)", produits:"20 L/ha Climax Maïs BIO",
           agro:"Dernière intervention avant la limite de passage du tracteur — soutien de la croissance active." }
@@ -2081,13 +2081,13 @@ const SOL_ELEMENTS = {
   /* BIO — compos à compléter quand Sandrine / Pierrick auront fourni les fiches techniques.
      Déclarées vides pour empêcher le fallback sur "Phénix"/"Climax" conventionnels
      (qui donnerait une compo potentiellement fausse). */
-  "Starter Céréales BIO": "",
-  "Finisher Céréales BIO": "",
+  "Phénix Céréales BIO": "",
+  "Apollo Céréales BIO": "",
   "Climax Essentiel BIO": "",
   "Climax Pomme de Terre BIO": "",
   "Vitalis Pomme de Terre BIO": "",
   "Climax Maïs BIO": "",
-  "Starter Maïs BIO": ""
+  "Phénix Maïs BIO": ""
 };
 
 /* ========================================
@@ -2436,7 +2436,7 @@ const PICTO_LABELS = {
 };
 function autoNotes(produits){
   // Clés les plus longues d'abord ("Starter Grossissement" avant "Phénix") pour éviter les doublons
-  // + "Starter Maïs BIO" avant "Phénix" pour que les produits BIO ne matchent pas la compo conventionnelle
+  // + "Phénix Maïs BIO" avant "Phénix" pour que les produits BIO ne matchent pas la compo conventionnelle
   const found = [];
   let rest = produits || '';
   Object.keys(SOL_ELEMENTS).sort((a, b) => b.length - a.length).forEach(k => {
