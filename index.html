@@ -621,8 +621,28 @@
     line-height: 1.35;
     margin-top: 2px;
   }
-  /* Quand la frise est affichée, on masque la timeline standard */
-  .preco.has-mais-frise .timeline{ display: none; }
+  /* Quand la frise est affichée, on masque la timeline standard — sauf en mode édition
+     où la timeline standard devient l'UI d'édition (comme pour les autres cultures).
+     La frise reste visible pendant l'édition et se met à jour en direct. */
+  .preco.has-mais-frise:not(.editing) .timeline{ display: none; }
+  /* Mode édition sur Maïs : frise compacte en haut + timeline éditable juste en dessous.
+     On agrandit la slide (720 → 1020px) pour éviter le chevauchement. */
+  .preco.has-mais-frise.editing{
+    height: auto;
+    min-height: 1020px;
+    overflow: visible;
+  }
+  .preco.has-mais-frise.editing .mais-frise{
+    bottom: auto;
+    height: 220px;
+    z-index: 2;
+  }
+  .preco.has-mais-frise.editing .timeline{
+    top: 680px;
+    bottom: auto;
+    height: 300px;
+    z-index: 3;
+  }
   @media print{
     .preco .mais-frise{ break-inside: avoid; }
   }
@@ -2282,13 +2302,17 @@ function applyPackDefaults(row, id){
   row.classList.toggle('is-climax', clx);
   const inp = f => row.querySelector('input[data-f="' + f + '"]');
   ['catotal','coutha'].forEach(f => { if (inp(f)) inp(f).readOnly = false; });
+  // Packs sans entrée dans UNIT_PRICES (ex: mais-*, lin-*, *-bio) : conserver les valeurs héritées
+  // du formulaire global (#surface, #catotal, #coutha) plutôt que de les vider.
+  const hasDefaults = !!UNIT_PRICES[id];
   if (clx){
-    inp('surface').value = '';
+    if (hasDefaults) inp('surface').value = '';
     inp('litres').value = '1000';
     inp('remise').value = '8';
     recalcClimaxRow(row, id, null);
     return;
   }
+  if (!hasDefaults) return;
   const d = packDefaults(id);
   ['surface','catotal','coutha'].forEach(f => { if (inp(f)) inp(f).value = d[f]; });
 }
@@ -2427,6 +2451,15 @@ const STADES_OPTIONS = [
   "Tallage","Montaison","DFE","Épiaison","Reprise de végétation","Floraison",
   "6-8 feuilles","Début tubérisation","Couverture des rangs","Croissance",
   "Crochet","Fermeture","Stabilisée"
+];
+/* Options stades spécifiques au maïs (V-stades + plages utilisées dans les packs documentés). */
+const STADES_OPTIONS_MAIS = [
+  "V2","V4","V6","V8","V10","V12","VT","R1","R3",
+  "V2–V8 (2 à 8 feuilles, avec herbicide)",
+  "V4–V6 (4 à 6 feuilles)",
+  "V6–V8 (6 à 8 feuilles)",
+  "V8–V10 (8 à 10 feuilles)",
+  "V12–VT (12 feuilles à sortie de la panicule)"
 ];
 const PRODUITS_OPTIONS = ["Climax","Starter","Finisher","Starter Grossissement","Étincelle","Solar","Fusion"];
 const PICTO_LABELS = {
@@ -2848,6 +2881,9 @@ stageEl.addEventListener('click', e => {
     const tagEl = q(slide, 'out-preco-tag');
     if (tagEl){ if (on) tagEl.setAttribute('contenteditable','true'); else tagEl.removeAttribute('contenteditable'); }
     btn.textContent = on ? 'Terminer' : 'Personnaliser';
+    // Maïs : la frise est cachée pendant l'édition ; on la re-render au clic Terminer
+    // pour qu'elle reflète les stades/produits modifiés via la timeline standard.
+    if (!on) renderPassages(slide);
   } else if (act === 'add'){
     syncCustom(slide);
     CUSTOM[key].push({stade: '', produits: '', picto: '', notes: ''});
@@ -2874,7 +2910,10 @@ stageEl.addEventListener('click', e => {
     const passage = btn.closest('.passage');
     const wrap = btn.closest('.field-wrap');
     const isStade = act === 'pick-stade';
-    const options = isStade ? STADES_OPTIONS : PRODUITS_OPTIONS;
+    const [cult] = slide.dataset.key.split('|');
+    const options = isStade
+      ? (cult === 'mais' ? STADES_OPTIONS_MAIS : STADES_OPTIONS)
+      : PRODUITS_OPTIONS;
     openOptionsPicker(wrap, slide, options, (val) => {
       const cell = wrap.querySelector(isStade ? '.passage-stade' : '.passage-produits');
       if (val === '__autre__'){ cell.focus(); return; }
@@ -2891,6 +2930,7 @@ stageEl.addEventListener('click', e => {
       }
       syncCustom(slide);
       updatePrecoTag(slide, CUSTOM[key]);
+      refreshMaisFriseLive(slide);
     });
   }
 });
@@ -2907,8 +2947,20 @@ stageEl.addEventListener('input', e => {
   } else {
     syncCustom(slide);
     updatePrecoTag(slide, CUSTOM[slide.dataset.key]);
+    refreshMaisFriseLive(slide);
   }
 });
+
+/* Maïs : refresh la frise V-stades en direct quand on édite stade/produit/notes
+   depuis la timeline éditable, pour que les zones suivent les nouvelles bornes. */
+function refreshMaisFriseLive(slide){
+  const [cult, packId] = slide.dataset.key.split('|');
+  if (cult !== 'mais') return;
+  const preco = findPreco(packId);
+  if (!preco) return;
+  const list = getPassages(cult, preco, !slide._std);
+  renderMaisFrise(slide, cult, list);
+}
 stageEl.addEventListener('focusout', e => {
   const slide = e.target.closest && e.target.closest('.slide.gen-preco');
   if (slide && e.target.matches('[contenteditable]')) refreshPassageExtras(e.target.closest('.passage'));
