@@ -583,11 +583,13 @@
     box-sizing: border-box;
     box-shadow: 0 2px 6px rgba(13,56,32,0.25);
   }
-  /* Bloc texte au-dessus de la bande : num + produit en entier */
-  /* top:55 → rapproche le texte du schéma (zone à top:118) et éloigne du titre (en haut du cadre) */
+  /* Bloc texte au-dessus de la bande : num + produit en entier.
+     bottom:62 → ancre le bloc juste au-dessus de la zone verte (top:118, height:32 dans
+     une track de 170px → bord haut zone à 170-118=52px depuis le bas, +10 de marge). */
   .preco .mais-frise-zone-text{
     position: absolute;
-    top: 55px;
+    bottom: 62px;
+    top: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2713,11 +2715,14 @@ function renderMaisFrise(slide, cult, passages){
     zone.style.left = z.start + '%';
     zone.style.width = Math.max(z.end - z.start, 2) + '%';
     track.appendChild(zone);
-    // Le bloc texte au-dessus — couloir borné par les midpoints voisins
+    // Le bloc texte au-dessus — centré sur le MIDDLE de la zone verte (pas du couloir),
+    // avec une largeur max clampée pour rester dans le couloir et ne pas chevaucher les voisins.
     const textWrap = document.createElement('div');
     textWrap.className = 'mais-frise-zone-text';
-    textWrap.style.left = leftPct + '%';
-    textWrap.style.width = widthPct + '%';
+    const maxHalf = Math.max(0, Math.min(c - leftBound, rightBound - c) - 1);
+    textWrap.style.left = c + '%';
+    textWrap.style.transform = 'translateX(-50%)';
+    textWrap.style.maxWidth = (2 * maxHalf) + '%';
     const num = document.createElement('div');
     num.className = 'mais-frise-zone-num';
     // Vocabulaire agri en premier (feuilles), notation V en secondaire entre parenthèses
