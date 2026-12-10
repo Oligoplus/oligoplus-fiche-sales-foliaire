@@ -1067,6 +1067,18 @@
   .complement .cp-grid.n3 .cp-kind{ text-align:left; }
   .complement .cp-grid.n3 .cp-roles-sec, .complement .cp-grid.n3 .cp-extra{ display:none; }
   .complement .cp-grid.n3 table{ font-size:10.5px; }
+  .complement .cp-grid.n4{ grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; }
+  .complement .cp-grid.n5{ grid-template-columns:repeat(5, 1fr); gap:10px; }
+  .complement .cp-grid.n4 .cp-card, .complement .cp-grid.n5 .cp-card{ padding:12px 14px; gap:8px; }
+  .complement .cp-grid.n4 .cp-name, .complement .cp-grid.n5 .cp-name{ font-size:20px; }
+  .complement .cp-grid.n4 .cp-head, .complement .cp-grid.n5 .cp-head{ flex-direction:column; align-items:flex-start; gap:2px; }
+  .complement .cp-grid.n4 .cp-kind, .complement .cp-grid.n5 .cp-kind{ text-align:left; }
+  .complement .cp-grid.n4 .cp-tagline, .complement .cp-grid.n5 .cp-tagline{ font-size:11px; }
+  .complement .cp-grid.n4 .cp-roles-sec, .complement .cp-grid.n4 .cp-extra,
+  .complement .cp-grid.n5 .cp-roles-sec, .complement .cp-grid.n5 .cp-extra{ display:none; }
+  .complement .cp-grid.n4 table, .complement .cp-grid.n5 table{ font-size:10px; }
+  .complement .cp-grid.n5 .cp-price .val{ font-size:15px; }
+  .complement .cp-grid.n5 .cp-price{ padding:8px 12px; }
   .complement .cp-card{
     background:#fff; border-left:3px solid var(--vert); border-radius:0 10px 10px 0;
     padding:18px 22px; display:flex; flex-direction:column; gap:10px; min-height:0; overflow:hidden;
@@ -1226,11 +1238,13 @@
   </div>
 
   <div class="ctl ctl-wide">
-    <label>Produits complémentaires choisis</label>
+    <label>Produits sélectionnés</label>
     <div class="cult-checks comp-checks" id="complement">
       <label class="ctl-check"><input type="checkbox" class="comp-cb" value="etincelle" /><span>Étincelle</span></label>
       <label class="ctl-check"><input type="checkbox" class="comp-cb" value="solar" /><span>Solar</span></label>
       <label class="ctl-check"><input type="checkbox" class="comp-cb" value="fusion" /><span>Fusion</span></label>
+      <label class="ctl-check"><input type="checkbox" class="comp-cb" value="phenix" /><span>Phénix</span></label>
+      <label class="ctl-check"><input type="checkbox" class="comp-cb" value="apollo" /><span>Apollo</span></label>
     </div>
     <div id="comp-prices" style="display:none;">
       <div class="comp-prices" data-p="etincelle">
@@ -1240,8 +1254,8 @@
         <div class="cp-calc" id="calc-etincelle"></div>
       </div>
       <div class="comp-prices" data-p="solar">
-        <div class="cp-ctl-title">Solar <span>· prix de base 1,95 €/L</span></div>
-        <label>Litres<input type="text" id="lit-solar" value="1000" inputmode="decimal" /></label>
+        <div class="cp-ctl-title">Solar <span>· prix de base 2,85 €/L (bidon 10 L)</span></div>
+        <label>Litres<input type="text" id="lit-solar" value="10" inputmode="decimal" /></label>
         <label>Remise (%)<input type="text" id="rem-solar" value="8" inputmode="decimal" /></label>
         <div class="cp-calc" id="calc-solar"></div>
       </div>
@@ -1250,6 +1264,18 @@
         <label>Litres<input type="text" id="lit-fusion" value="10" inputmode="decimal" /></label>
         <label>Remise (%)<input type="text" id="rem-fusion" value="0" inputmode="decimal" /></label>
         <div class="cp-calc" id="calc-fusion"></div>
+      </div>
+      <div class="comp-prices" data-p="phenix">
+        <div class="cp-ctl-title">Phénix <span>· prix de base 9,25 €/L (bidon 10 L)</span></div>
+        <label>Litres<input type="text" id="lit-phenix" value="10" inputmode="decimal" /></label>
+        <label>Remise (%)<input type="text" id="rem-phenix" value="0" inputmode="decimal" /></label>
+        <div class="cp-calc" id="calc-phenix"></div>
+      </div>
+      <div class="comp-prices" data-p="apollo">
+        <div class="cp-ctl-title">Apollo <span>· prix de base 11,15 €/L (bidon 10 L)</span></div>
+        <label>Litres<input type="text" id="lit-apollo" value="10" inputmode="decimal" /></label>
+        <label>Remise (%)<input type="text" id="rem-apollo" value="0" inputmode="decimal" /></label>
+        <div class="cp-calc" id="calc-apollo"></div>
       </div>
     </div>
   </div>
@@ -1363,8 +1389,8 @@
       <div class="divider"></div>
       <div class="brandt-logo">BRANDT</div>
     </div>
-    <div class="tag-top">Produits complémentaires</div>
-    <h2 id="out-comp-title">Produit complémentaire</h2>
+    <div class="tag-top">Produits sélectionnés</div>
+    <h2 id="out-comp-title">Produits sélectionnés</h2>
     <div class="cp-grid" id="out-comp-grid"></div>
   </div>
 
@@ -2117,7 +2143,7 @@ const SOL_ELEMENTS = {
    (Fiche Étincelle A4 · Fiche Solar "Protect MG V4")
    ======================================== */
 /* Prix de base au litre (hors remise) — TARIFS FOLIAIRE 26, grille Morte saison 2026 */
-const COMP_BASE_PRICE = { etincelle: 1.80, solar: 1.95, fusion: 14.11 }; /* Fusion : tableau "Oligo Bidon" */
+const COMP_BASE_PRICE = { etincelle: 1.80, solar: 2.85, fusion: 14.11, phenix: 9.25, apollo: 11.15 }; /* Grille Oligo gamme : bidons 10 L (Solar 2,85 · Phénix 9,25 · Apollo 11,15) · Fusion "Oligo Bidon" 14,11 */
 const fmtEur = (n, d) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/[\u202f\u00a0]/g, ' ');
 function compPricing(key){
   const litres = parseFloat((document.getElementById('lit-' + key).value || '').replace(/\s/g,'').replace(',', '.')) || 0;
@@ -2200,11 +2226,59 @@ const COMPLEMENTS = {
     ],
     roles: null,
     note: "Précautions : Solar doit être incorporé en premier dans les mélanges (sauf si un fabricant préconise que son produit doit être incorporé en premier) ; dans ce cas, Solar sera incorporé juste après ce premier produit."
+  },
+  /* Fiche commerciale Phénix (nutrition foliaire, version France officielle Brandt) */
+  phenix: {
+    name: "Phénix",
+    kind: "Nutrition foliaire",
+    tagline: "Faites renaître votre culture. Après un désherbage ou une sortie d'hiver difficile : le manganèse neutralise le résidu d'herbicide, le zinc réactive la croissance, le bore et le molybdène remettent la machine en route.",
+    table: { head: ["Élément", "% p/p", ""], rows: [
+      ["Azote (N) urée", "5,0", ""],
+      ["Manganèse (Mn) hydrosoluble", "3,0", ""],
+      ["Zinc (Zn) hydrosoluble", "3,0", ""],
+      ["Bore (B) hydrosoluble", "2,0", ""],
+      ["Soufre (S) combiné", "1,5", ""],
+      ["Molybdène (Mo) hydrosoluble", "0,1", ""]
+    ]},
+    rows: [
+      ["Quand l'utiliser", "Sortie d'hiver · Post-désherbage · Reprise végétative · Carences visibles (Mn, Zn, B)"],
+      ["Version", "France officielle Brandt"]
+    ],
+    extraRows: [],
+    roles: [
+      ["Mn", "Active les enzymes qui métabolisent les résidus d'herbicide — la plante les élimine plus vite"],
+      ["Zn", "Relance la production de chlorophylle et la croissance des parties aériennes"],
+      ["B·Mo", "Réactivent la synthèse des protéines et l'absorption de l'azote stocké"],
+      ["S·N", "Fournissent l'énergie immédiate à la relance métabolique"]
+    ]
+  },
+  /* Fiche commerciale Apollo (nutrition foliaire, version France officielle Brandt) */
+  apollo: {
+    name: "Apollo",
+    kind: "Nutrition foliaire",
+    tagline: "Transformez le soleil en grain. Quand le soleil tape, Apollo apporte le potassium et le bore qui permettent à la plante d'exploiter chaque rayon pour faire grossir son grain.",
+    table: { head: ["Élément", "% p/p", ""], rows: [
+      ["Potasse (K₂O)", "16,0", ""],
+      ["Bore (B) hydrosoluble", "2,5", ""],
+      ["Azote (N) urée", "~2,0", ""],
+      ["Molybdène (Mo) hydrosoluble", "0,2", ""]
+    ]},
+    rows: [
+      ["Quand l'utiliser", "Remplissage du grain · Stress thermique · Fin de cycle · Déficit potassique"],
+      ["Version", "France officielle Brandt — formulation Low Salt Index"]
+    ],
+    extraRows: [],
+    roles: [
+      ["K₂O", "Nutriment clé de la translocation : transporte les sucres produits par la photosynthèse des feuilles vers les grains en formation"],
+      ["B", "Fluidifie la circulation dans les tissus conducteurs et soutient la synthèse des protéines"],
+      ["Mo·N", "Optimisent la valorisation de l'azote stocké pour enrichir le grain en protéines"],
+      ["LSI", "Formulation low salt index — compatible mélanges complexes, absorption foliaire immédiate"]
+    ]
   }
 };
 
 function complementKeys(){
-  return ['etincelle','solar','fusion'].filter(k => document.querySelector('.comp-cb[value="' + k + '"]:checked'));
+  return ['etincelle','solar','fusion','phenix','apollo'].filter(k => document.querySelector('.comp-cb[value="' + k + '"]:checked'));
 }
 
 function buildComplementCard(key){
@@ -2238,7 +2312,7 @@ function renderComplement(){
     document.getElementById('calc-' + k).textContent = `${fmtEur(pr.prixL, 2)} €/L → total ${fmtEur(pr.total, 0)} €`;
   });
   if (!keys.length){ slide.classList.add('hidden'); return; }
-  document.getElementById('out-comp-title').textContent = keys.length > 1 ? 'Produits complémentaires' : 'Produit complémentaire';
+  document.getElementById('out-comp-title').textContent = 'Produits sélectionnés';
   const grid = document.getElementById('out-comp-grid');
   grid.className = 'cp-grid n' + keys.length;
   grid.innerHTML = keys.map(buildComplementCard).join('');
@@ -3150,8 +3224,7 @@ function render(){
 document.querySelectorAll('.comp-cb').forEach(cb => cb.addEventListener('change', render));
 document.querySelectorAll('.cult-cb').forEach(cb => {
   cb.addEventListener('change', () => {
-    // Au moins une culture doit rester cochée
-    if (!document.querySelector('.cult-cb:checked')) cb.checked = true;
+    // Pack optionnel : les cultures peuvent toutes être décochées pour ne garder que les produits sélectionnés
     syncPackSelects();
     render();
   });
@@ -3207,7 +3280,7 @@ document.getElementById('problem').addEventListener('change', () => {
   }
 })();
 
-['agri','problem','problem-autre','surface','catotal','coutha','probl','obj','essai','temoin','ibc-mode','hide-compo','lit-etincelle','rem-etincelle','lit-solar','rem-solar','lit-fusion','rem-fusion'].forEach(id => {
+['agri','problem','problem-autre','surface','catotal','coutha','probl','obj','essai','temoin','ibc-mode','hide-compo','lit-etincelle','rem-etincelle','lit-solar','rem-solar','lit-fusion','rem-fusion','lit-phenix','rem-phenix','lit-apollo','rem-apollo'].forEach(id => {
   const el = document.getElementById(id);
   if (!el) return;
   el.addEventListener('input', render);
