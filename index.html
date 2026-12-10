@@ -1122,6 +1122,7 @@
   .pack-row .cultname-wrap input{ text-transform:none; letter-spacing:0; font-family:'Inter', sans-serif; }
   .pack-row:not(.is-climax) .clx-only{ display:none !important; }
   .pack-row.is-climax .pack-nums input[readonly]{ background: rgba(13,56,32,0.05); cursor:default; }
+  .pack-row.no-pack .pack-nums{ display:none; }
   .pack-row .clx-calc{ grid-column:1/-1; font-family:'IBM Plex Mono', monospace; font-size:11px; color: var(--vert); background:rgba(13,56,32,0.05); border-radius:6px; padding:6px 8px; }
   .comp-prices{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(13,56,32,0.15); }
   .comp-prices .cp-ctl-title{ grid-column:1/-1; font-size:12px; font-weight:600; color: var(--vert); }
@@ -2376,6 +2377,8 @@ function packDefaults(id){
 function applyPackDefaults(row, id){
   const clx = isClimaxPack(id);
   row.classList.toggle('is-climax', clx);
+  row.classList.toggle('no-pack', id === 'none');
+  if (id === 'none') return;
   const inp = f => row.querySelector('input[data-f="' + f + '"]');
   ['catotal','coutha'].forEach(f => { if (inp(f)) inp(f).readOnly = false; });
   // Packs sans entrée dans UNIT_PRICES (ex: mais-*, lin-*, *-bio) : conserver les valeurs héritées
@@ -2457,6 +2460,10 @@ function syncPackSelects(){
         lab.textContent = 'Pack · ' + CULT_PACK_LABELS[cult];
         const sel = document.createElement('select');
         sel.setAttribute('data-cult', cult);
+        const noneOpt = document.createElement('option');
+        noneOpt.value = 'none';
+        noneOpt.textContent = 'Sans pack (produits sélectionnés seuls)';
+        sel.appendChild(noneOpt);
         (PRECOS[cult] || []).forEach(p => {
           const opt = document.createElement('option');
           opt.value = p.id;
